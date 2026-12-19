@@ -14,7 +14,7 @@
 - `scripts/run_mpi_local.sh` — MPI с 2, 4, 8 процессами и гибридные конфигурации на одной машине
 - `scripts/run_mpi_two_vms.sh` — контрольная серия на двух виртуальных узлах
 - `results/` — логи, таблицы и графики двух серий
-- `report/` — исходники и PDF отчёта
+- `report/` — исходники, PDF отчёта и схема для импорта в Figma
 
 ## Подготовка
 
@@ -79,4 +79,4 @@ OMP_NUM_THREADS=2 mpirun --oversubscribe -np 2 ./build/mlp_bench hybrid data/hig
 ./build.sh
 ```
 
-PDF создаётся в `report/build/main.pdf`.
+PDF создаётся в `report/build/main.pdf`. Векторная схема `report/visuals/parallel-explainer.svg` показывает распределение строк в четырёх режимах и результаты контрольной серии. Её можно импортировать в Figma перетаскиванием SVG на холст.
