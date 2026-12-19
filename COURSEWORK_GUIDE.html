@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Подробный разбор курсовой: MLP, loss и градиент, OpenMP, MPI и результаты эксперимента.">
+<title>Курсовая по суперкомпьютерам — подробный разбор</title>
+<style>
+:root{color-scheme:light;--ink:#172b3a;--muted:#526879;--paper:#f3f7f8;--line:#d7e2e7;--blue:#176b87;--blue-soft:#e8f4f7;--teal:#21866d;--teal-soft:#e8f5f0;--amber:#a86a13;--amber-soft:#fff5e4;--purple:#70549a;--purple-soft:#f2edf9;--shadow:0 12px 34px rgba(30,61,79,.08);--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 10% 0%,rgba(77,171,177,.12),transparent 34rem),var(--paper);font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--blue);text-underline-offset:3px}a:hover{color:#0b4c65}code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}code{font-size:.91em}
+.hero{color:#f5fbfd;background:linear-gradient(125deg,#123548,#17647c 56%,#228b82);padding:56px 24px;position:relative;overflow:hidden}.hero:after{content:"∑  ∇  ∥";position:absolute;right:4vw;top:12px;font:700 clamp(60px,12vw,150px)/1 ui-monospace,monospace;letter-spacing:-.12em;color:#ffffff12;pointer-events:none}.hero-inner,.layout{width:min(1260px,calc(100% - 40px));margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:750;color:#b9e6e3}h1{max-width:900px;margin:12px 0 14px;font-size:clamp(2.1rem,5vw,4.2rem);line-height:1.06;letter-spacing:-.04em}.hero p{max-width:820px;margin:0;color:#e0f0f3;font-size:1.14rem}.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}.pill{border:1px solid #ffffff42;background:#ffffff17;border-radius:99px;padding:5px 12px;font-size:.86rem}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:30px;align-items:start;padding:30px 0 70px}nav.toc{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:15px;background:#ffffffd9;box-shadow:var(--shadow)}.toc-title{margin:0 0 10px;font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}.toc a{display:block;padding:5px 0;color:#315165;font-size:.89rem;line-height:1.4;text-decoration:none}.toc a:hover{text-decoration:underline}main{min-width:0}section{margin:0 0 26px;padding:clamp(22px,4vw,38px);border:1px solid var(--line);border-radius:var(--radius);background:white;box-shadow:var(--shadow)}h2{margin:0 0 18px;font-size:clamp(1.55rem,3vw,2rem);line-height:1.2;letter-spacing:-.025em}h3{margin:28px 0 9px;font-size:1.22rem;line-height:1.3}p{margin:10px 0 14px}.lead{font-size:1.12rem;color:#29485a}.small{color:var(--muted);font-size:.91rem}
+.callout{margin:18px 0;padding:16px 18px;border-left:4px solid var(--blue);border-radius:10px;background:var(--blue-soft)}.callout.warn{border-color:var(--amber);background:var(--amber-soft)}.callout.good{border-color:var(--teal);background:var(--teal-soft)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.mini-card{padding:17px;border:1px solid var(--line);border-radius:14px;background:#fbfdfe}.mini-card h3{margin-top:0}.tag{display:inline-block;border-radius:99px;padding:3px 9px;background:var(--blue-soft);color:var(--blue);font-size:.76rem;font-weight:750}.tag.teal{background:var(--teal-soft);color:#176b53}.tag.purple{background:var(--purple-soft);color:var(--purple)}
+.architecture{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:22px 0}.layer{position:relative;min-height:105px;padding:16px 10px;border:1px solid #cfe0e6;border-radius:13px;background:linear-gradient(180deg,#f7fbfc,#eaf4f6);text-align:center}.layer:not(:last-child):after{content:"→";position:absolute;right:-17px;top:38%;z-index:1;color:var(--blue);font-size:1.45rem;font-weight:800}.layer b{display:block;font-size:1.16rem;color:#155b73}.layer span{display:block;margin-top:5px;color:var(--muted);font-size:.81rem}
+.math{overflow-x:auto;margin:15px 0;padding:15px 18px;border:1px solid #dce6eb;border-radius:12px;background:#f7fafb;font:1rem/1.9 Georgia,serif;white-space:nowrap}pre{overflow-x:auto;margin:13px 0 18px;padding:17px 19px;border:1px solid #263f50;border-radius:12px;background:#142532;color:#e6f2f7;font-size:.87rem;line-height:1.58;tab-size:4}pre code{font-size:inherit}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}.flow>div{position:relative;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f9fcfd;font-size:.9rem}.flow>div:not(:last-child):after{content:"›";position:absolute;right:-10px;top:30%;z-index:2;color:var(--blue);font-size:1.5rem;font-weight:800}.flow b{display:block;margin-bottom:5px}.svg-wrap{overflow-x:auto;margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fbfdfe}svg{display:block;max-width:100%;height:auto}
+table{width:100%;border-collapse:collapse;margin:15px 0;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#38576b;background:#f2f7f9;font-size:.88rem}td{font-size:.93rem}tbody tr:hover{background:#f8fbfc}.table-wrap{overflow-x:auto}details{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#fbfdfe}summary{cursor:pointer;padding:13px 16px;color:#24475b;font-weight:750}details>div{padding:0 16px 14px}.glossary dt{margin-top:12px;font-weight:800;color:#24475b}.glossary dd{margin:3px 0 0;color:var(--muted)}.check{list-style:none;padding:0}.check li{position:relative;padding:6px 0 6px 28px}.check li:before{content:"✓";position:absolute;left:0;top:6px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--teal-soft);color:var(--teal);font-size:.8rem;font-weight:900}footer{color:var(--muted);text-align:center;padding:0 20px 40px;font-size:.87rem}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}.toc-title{grid-column:1/-1}.grid.three{grid-template-columns:1fr}}
+@media(max-width:620px){.hero{padding:40px 18px}.hero-inner,.layout{width:min(calc(100% - 24px),1260px)}.layout{padding-top:14px;gap:14px}section{padding:19px 17px;border-radius:14px}.grid{grid-template-columns:1fr}.architecture{gap:5px}.layer{min-height:91px;padding:10px 4px}.layer b{font-size:.98rem}.layer span{font-size:.69rem}.layer:not(:last-child):after{right:-11px;font-size:1.05rem}.flow{grid-template-columns:1fr}.flow>div:not(:last-child):after{content:"↓";right:48%;top:auto;bottom:-17px}nav.toc{grid-template-columns:1fr 1fr;padding:14px}th,td{padding:8px 7px}}
+@media print{body{background:white}.hero{padding:28px;print-color-adjust:exact}.layout{display:block;width:100%;padding:15px 0}nav.toc{position:static;max-height:none;margin-bottom:20px;box-shadow:none}section{box-shadow:none;break-inside:avoid}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<header class="hero" id="top"><div class="hero-inner">
+<div class="eyebrow">Курсовая по архитектуре суперкомпьютеров</div>
+<h1>Как параллельно считать loss и градиенты MLP</h1>
+<p>Подробный разбор курсовой: какие данные читает программа, как устроена сеть, зачем нужны OpenMP и MPI, где задаются потоки и процессы и что означают результаты эксперимента.</p>
+<div class="pills"><span class="pill">C++17</span><span class="pill">1 000 000 объектов HIGGS</span><span class="pill">28 → 128 → 64 → 32 → 1</span><span class="pill">OpenMP + MPI</span><span class="pill">Apple M3 Pro · один узел</span></div>
+</div></header>
+<div class="layout">
+<nav class="toc" aria-label="Содержание"><p class="toc-title">На этой странице</p>
+<a href="#one-minute">Суть за минуту</a><a href="#dataset">Данные HIGGS</a><a href="#network">Нейросеть</a><a href="#loss-gradient">Loss и градиент</a><a href="#parallel">Что распараллеливается</a><a href="#openmp">OpenMP и потоки</a><a href="#mpi">MPI и процессы</a><a href="#hybrid">Гибридный режим</a><a href="#code-map">Карта кода</a><a href="#experiment">Запуск и замер</a><a href="#results">Результаты</a><a href="#defense">Как защищать</a><a href="#glossary">Словарь</a></nav>
+<main>
+<section id="one-minute"><h2>1. Суть работы за минуту</h2>
+<p class="lead">Курсовая сравнивает время одного вычислительного прохода для одной нейросети в четырёх режимах: один поток, потоки OpenMP, процессы MPI и их сочетание.</p>
+<div class="flow"><div><b>1 · Строка данных</b>28 признаков и правильная метка класса</div><div><b>2 · Прямой проход</b>Сеть выдаёт вероятность сигнала и считает loss</div><div><b>3 · Обратный проход</b>Считает вклад строки в градиент 14 081 параметра</div><div><b>4 · Сложение</b>Вклады строк складываются и усредняются</div></div>
+<div class="callout warn"><strong>Это не обучение сети.</strong> Веса один раз инициализируются и во время измерения не обновляются. Мы сравниваем цену вычисления loss и градиента, но не точность модели и не скорость её обучения.</div>
+<p>При неизменных весах вычисление для каждой строки независимо. Поэтому строки можно раздать исполнителям, а после расчёта сложить частичные результаты.</p></section>
+
+<section id="dataset"><h2>2. Данные: что такое HIGGS</h2>
+<p>HIGGS — открытый научный набор для бинарной классификации событий физики высоких энергий. Примеры получены физическими симуляциями методом Монте-Карло: это не записи реальных столкновений и не данные, сгенерированные программой курсовой.</p>
+<div class="grid three"><div class="mini-card"><span class="tag">Объём</span><h3>1 миллион строк</h3><p>В эксперимент взяты первые 1 000 000 строк исходного набора из 11 миллионов объектов. CSV занимает 308 744 488 байт — около 294,5 МиБ.</p></div><div class="mini-card"><span class="tag teal">Метка</span><h3>Сигнал или фон</h3><p><code>y = 1</code> — сигнал; <code>y = 0</code> — фон. В выбранной части 529 673 сигнала и 470 327 фоновых событий.</p></div><div class="mini-card"><span class="tag purple">Признаки</span><h3>28 чисел на объект</h3><p>Первые 21 — низкоуровневые кинематические характеристики; последние 7 — производные величины, например инвариантные массы.</p></div></div>
+<h3>Как CSV попадает в программу</h3><ol><li>Скрипт подготовки скачивает выбранные диапазоны HDF5-версии набора и записывает CSV.</li><li>Первая колонка — метка, после неё идут 28 признаков.</li><li><code>load_dataset</code> читает строки, проверяет метку и число колонок, сохраняет признаки и метки.</li><li>Для каждого признака считаются среднее и стандартное отклонение; затем признак стандартизуется: <code>(x − mean) / std</code>.</li></ol>
+<p class="small">Загрузка, разбор CSV и нормализация выполняются до запуска таймера. Время подготовки данных в график не входит.</p>
+<div class="callout"><strong>Зачем нужны данные?</strong> Метки нужны для loss, признаки проходят через сеть. Нас интересует одинаковый вычислительный объём на одних объектах, чтобы сравнить способы распараллеливания.</div></section>
+
+<section id="network"><h2>3. Что происходит внутри MLP</h2>
+<p>MLP — многослойный перцептрон, последовательность полносвязных слоёв. Каждый нейрон умножает значения предыдущего слоя на веса, прибавляет смещение и применяет активацию.</p>
+<div class="architecture" role="img" aria-label="Архитектура сети 28, 128, 64, 32, 1"><div class="layer"><b>28</b><span>входные признаки</span></div><div class="layer"><b>128</b><span>скрытый слой · ReLU</span></div><div class="layer"><b>64</b><span>скрытый слой · ReLU</span></div><div class="layer"><b>32</b><span>скрытый слой · ReLU</span></div><div class="layer"><b>1</b><span>выход · сигмоида</span></div></div>
+<h3>Прямой проход</h3><p>Входная активация — вектор признаков: <code>h⁽⁰⁾ = x</code>. В скрытых слоях считаются линейная комбинация и ReLU:</p>
+<div class="math">z⁽ˡ⁾ = W⁽ˡ⁾ h⁽ˡ⁻¹⁾ + b⁽ˡ⁾ &nbsp; · &nbsp; h⁽ˡ⁾ = ReLU(z⁽ˡ⁾) = max(0, z⁽ˡ⁾), &nbsp; l = 1, 2, 3</div>
+<p>Последний слой выдаёт логит <code>s</code>. Сигмоида преобразует его в вероятность:</p><div class="math">p = sigmoid(s) = 1 / (1 + e⁻ˢ)</div>
+<p>При случайных начальных весах это выход текущего состояния сети, а не хорошая обученная модель.</p>
+<h3>Откуда взялось 14 081 параметр</h3><p>В каждом слое есть матрица весов и вектор смещений:</p><div class="math">(28 × 128 + 128) + (128 × 64 + 64) + (64 × 32 + 32) + (32 × 1 + 1) = 14 081</div>
+<p>В коде размеры хранятся в <code>layer_sizes{28, 128, 64, 32, 1}</code>. Смещения нулевые, веса генерируются с фиксированным seed, так что режимы используют одну сеть.</section>
+
+<section id="loss-gradient"><h2>4. Функция потерь и обратное распространение</h2>
+<h3>Loss сравнивает вероятность с меткой</h3><p>Для бинарной классификации используется бинарная кросс-энтропия. Если правильный класс — сигнал, желательна высокая вероятность <code>p</code>; если фон — низкая.</p>
+<div class="math">ℓ = −y ln(p) − (1 − y) ln(1 − p) &nbsp; · &nbsp; L = (1/N) Σᵢ ℓᵢ</div>
+<p>Чем увереннее сеть ошибается, тем больше штраф. В программе loss считается через логит устойчивой формулой:</p>
+<pre><code>max(logit, 0) − logit * label
+    + log1p(exp(−abs(logit)))</code></pre>
+<h3>Градиент — производные по параметрам</h3><p>Градиент — набор значений <code>∂L/∂w</code> по каждому весу и смещению. При обучении оптимизатор использовал бы его, чтобы изменить параметры, например <code>w ← w − η·∂L/∂w</code>. В курсовой обновления нет: градиент только вычисляется.</p>
+<div class="callout good"><strong>Почему градиент проходит назад?</strong> Выходная ошибка зависит от последнего слоя, тот — от предыдущего. Правило цепочки определяет вклад ранних параметров в итоговый loss. Это backpropagation, или обратное распространение ошибки.</div>
+<div class="math">δ⁽⁴⁾ = p − y<br>δ⁽ˡ⁾ = (W⁽ˡ⁺¹⁾)ᵀ δ⁽ˡ⁺¹⁾ ⊙ 1[z⁽ˡ⁾ &gt; 0], &nbsp; l = 3, 2, 1<br>∂ℓ/∂W⁽ˡ⁾ = δ⁽ˡ⁾ (h⁽ˡ⁻¹⁾)ᵀ, &nbsp; ∂ℓ/∂b⁽ˡ⁾ = δ⁽ˡ⁾</div>
+<p><code>1[z &gt; 0]</code> — производная ReLU: единица при положительном значении и ноль при отрицательном; <code>⊙</code> — покомпонентное умножение.</section>
+
+<section id="parallel"><h2>5. Что распараллеливается</h2>
+<p>Разные слои одного объекта зависят друг от друга, но разные объекты при фиксированных весах независимы. Исполнитель получает часть строк, считает loss и градиент, затем складывает частичный результат.</p>
+<div class="math">Iᵣ = [⌊rN/P⌋, ⌊(r+1)N/P⌋), &nbsp; r = 0 … P−1</div>
+<p><code>N</code> — количество строк, <code>P</code> — число исполнителей, <code>r</code> — номер исполнителя. Интервалы не пересекаются и вместе покрывают набор.</p>
+<div class="mini-card"><h3>Пример: 10 строк на 3 исполнителя</h3><p>Интервалы: <code>[0, 3)</code>, <code>[3, 6)</code>, <code>[6, 10)</code>. Последний получает четыре строки, остальные — по три. Строки не теряются и не учитываются дважды.</p></div>
+<p>Если <code>Lᵣ</code> — частичная сумма потерь, а <code>Gᵣ</code> — частичная сумма градиента, итог получается так:</p><div class="math">L = (Σᵣ Lᵣ) / N &nbsp; · &nbsp; ∇L = (Σᵣ Gᵣ) / N</div>
+<p>Суммируются 14 082 числа: loss и 14 081 компонента градиента.</p>
+<div class="svg-wrap"><svg viewBox="0 0 1040 490" role="img" aria-labelledby="parallel-title parallel-desc">
+<title id="parallel-title">Распределение строк по режимам</title><desc id="parallel-desc">Четыре режима считают строки и объединяют частичные результаты.</desc><defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#557284"/></marker></defs><rect width="1040" height="490" rx="16" fill="#fbfdfe"/>
+<g font-family="-apple-system,Segoe UI,sans-serif" fill="#183444"><g font-size="17" font-weight="700"><text x="24" y="75">Последовательно</text><text x="24" y="184">OpenMP</text><text x="24" y="293">MPI</text><text x="24" y="402">Гибридный</text></g>
+<g stroke="#506b7b" stroke-width="1.5"><rect x="190" y="38" width="180" height="58" rx="10" fill="#e8f2f7"/><rect x="410" y="38" width="240" height="58" rx="10" fill="#fff4df"/><rect x="690" y="38" width="245" height="58" rx="10" fill="#e9f5ee"/><rect x="190" y="147" width="180" height="58" rx="10" fill="#e8f2f7"/><rect x="410" y="147" width="240" height="58" rx="10" fill="#fff4df"/><rect x="690" y="147" width="245" height="58" rx="10" fill="#f2edf9"/><rect x="190" y="256" width="180" height="58" rx="10" fill="#e8f2f7"/><rect x="410" y="256" width="240" height="58" rx="10" fill="#fff4df"/><rect x="690" y="256" width="245" height="58" rx="10" fill="#f2edf9"/><rect x="190" y="365" width="180" height="58" rx="10" fill="#e8f2f7"/><rect x="410" y="365" width="240" height="58" rx="10" fill="#fff4df"/><rect x="690" y="365" width="245" height="58" rx="10" fill="#f2edf9"/><path d="M370 67 H402 M650 67 H682 M370 176 H402 M650 176 H682 M370 285 H402 M650 285 H682 M370 394 H402 M650 394 H682" marker-end="url(#arr)" fill="none"/></g>
+<g text-anchor="middle" font-size="14"><text x="280" y="62"><tspan x="280">Все строки</tspan><tspan x="280" dy="18">одна копия данных</tspan></text><text x="530" y="62"><tspan x="530">Один поток считает каждую</tspan><tspan x="530" dy="18">строку по очереди</tspan></text><text x="812" y="62"><tspan x="812">Один поток суммирует loss</tspan><tspan x="812" dy="18">и градиент</tspan></text>
+<text x="280" y="171"><tspan x="280">Данные общие</tspan><tspan x="280" dy="18">для потоков</tspan></text><text x="530" y="171"><tspan x="530">Потоки получают разные</tspan><tspan x="530" dy="18">строки и копят свои суммы</tspan></text><text x="812" y="171"><tspan x="812">Главный поток складывает</tspan><tspan x="812" dy="18">суммы потоков</tspan></text>
+<text x="280" y="280"><tspan x="280">Каждый процесс читает</tspan><tspan x="280" dy="18">полный CSV</tspan></text><text x="530" y="280"><tspan x="530">Каждый процесс считает</tspan><tspan x="530" dy="18">свой диапазон строк</tspan></text><text x="812" y="280"><tspan x="812">MPI_Reduce складывает</tspan><tspan x="812" dy="18">результаты на ранге 0</tspan></text>
+<text x="280" y="389"><tspan x="280">MPI делит строки;</tspan><tspan x="280" dy="18">полный набор у каждого</tspan></text><text x="530" y="389"><tspan x="530">OpenMP делит диапазон</tspan><tspan x="530" dy="18">процесса между потоками</tspan></text><text x="812" y="389"><tspan x="812">Сумма потоков, затем</tspan><tspan x="812" dy="18">MPI_Reduce между rank</tspan></text></g>
+<g font-size="13" fill="#526879"><text x="190" y="461">Итог: средний loss L и средний градиент ∇L</text></g></g></svg></div></section>
+
+<section id="openmp"><h2>6. OpenMP: где задаются потоки</h2>
+<p><strong>OpenMP</strong> — интерфейс параллельного программирования для потоков общей памяти. Он не включает и не закрепляет физические ядра вручную. Мы задаём число потоков, а runtime OpenMP и операционная система планируют их на доступных ядрах.</p>
+<h3>Переключение числа потоков</h3><p>В <code>scripts/run_local.sh</code> задан цикл по 1, 2, 4 и 8 потокам:</p>
+<pre><code>for threads in 1 2 4 8; do
+  OMP_NUM_THREADS="$threads" ./build/mlp_bench omp data/higgs_1m.csv 1000000
+done</code></pre>
+<p><code>omp_get_max_threads()</code> запрашивает число потоков, <code>omp_get_thread_num()</code> возвращает номер текущего потока.</p>
+<details open><summary>Что делает OpenMP-цикл</summary><div><pre><code>const int thread_count = use_openmp ? omp_get_max_threads() : 1;
+std::vector&lt;Partial&gt; partials(thread_count);
+
+#pragma omp parallel if(use_openmp)
+{
+    const int thread = omp_get_thread_num();
+#pragma omp for schedule(static)
+    for (long long index = begin; index &lt; end; ++index)
+        add_sample(data, index, model, partials[thread]);
+}
+
+Partial total;
+for (const Partial&amp; part : partials)
+    add_partial(total, part);</code></pre>
+<ul><li><code>parallel</code> создаёт команду потоков.</li><li><code>omp for schedule(static)</code> распределяет итерации цикла по строкам между ними.</li><li>Поток пишет только в свой <code>partials[thread]</code>, избегая гонки за общую сумму.</li><li>После цикла главный поток складывает частичные результаты.</li></ul></div></details>
+<div class="callout"><strong>Поток не равен ядру.</strong> Восемь потоков не означают восемь закреплённых ядер. Потоки могут переходить между ядрами. Affinity в курсовой не настраивалась.</div>
+<p>В последовательном режиме тот же участок выполняется без параллельной команды. Поэтому сравнивается одинаковая работа.</p></section>
+
+<section id="mpi"><h2>7. MPI: процессы, ранги, MPI_Reduce</h2>
+<p><strong>MPI</strong> — библиотека обмена сообщениями между процессами. У каждого процесса собственная память. Номер процесса внутри группы называется рангом.</p>
+<div class="grid"><div class="mini-card"><span class="tag teal">OpenMP</span><h3>Потоки</h3><p>Общая память; локальные аккумуляторы разделяются между потоками.</p></div><div class="mini-card"><span class="tag purple">MPI</span><h3>Процессы</h3><p>Раздельная память; результаты нужно явно объединить MPI-функцией.</p></div></div>
+<h3>Как код вычисляет диапазон строк</h3><pre><code>begin = N * rank / process_count;
+end   = N * (rank + 1) / process_count;
+
+local = compute_local(data, model, begin, end, use_openmp);
+MPI_Reduce(local_values, reduced, value_count,
+           MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);</code></pre>
+<p>Для миллиона строк и четырёх процессов каждому достаётся примерно четверть. <code>MPI_Reduce</code> с операцией <code>MPI_SUM</code> складывает loss и 14 081 компоненту градиента на процессе с рангом 0.</p>
+<div class="callout warn"><strong>Особенность реализации:</strong> каждый процесс загружает полный CSV, но считает только свой диапазон. Загрузка до таймера. Это упрощает программу, но требует памяти пропорционально числу процессов.</div>
+<p>MPI можно запускать на разных узлах, но здесь процессы работали на одной машине. Сетевой обмен и межузловая производительность не измерялись.</p></section>
+
+<section id="hybrid"><h2>8. Гибрид: MPI × OpenMP</h2>
+<div class="flow"><div><b>1 · MPI</b>Выделяет диапазон строк процессу</div><div><b>2 · OpenMP</b>Делит диапазон между потоками</div><div><b>3 · Внутри процесса</b>Потоки складывают свои суммы</div><div><b>4 · MPI_Reduce</b>Процессы объединяют результат на ранге 0</div></div>
+<p>Конфигурация <code>2 × 4</code> — два MPI-процесса по четыре потока, всего восемь исполнителей. <code>4 × 2</code> тоже даёт восемь, но иначе делит работу. Гибрид не обязательно быстрее: здесь две стадии объединения и оба уровня управления.</p></section>
+
+<section id="code-map"><h2>9. Карта исходного кода</h2>
+<div class="table-wrap"><table><thead><tr><th>Функция/структура</th><th>Назначение</th></tr></thead><tbody>
+<tr><td><code>layer_sizes</code></td><td>Размеры слоёв сети.</td></tr><tr><td><code>load_dataset</code></td><td>Читает CSV, проверяет поля и нормализует признаки.</td></tr><tr><td><code>make_model</code></td><td>Создаёт начальные веса из фиксированного seed.</td></tr><tr><td><code>Dataset</code>, <code>Model</code>, <code>Partial</code></td><td>Данные, параметры сети, частичные суммы loss и градиента.</td></tr><tr><td><code>add_sample</code></td><td>Прямой проход, loss и backprop одной строки.</td></tr><tr><td><code>compute_local</code></td><td>Считает диапазон строк последовательно или с OpenMP.</td></tr><tr><td><code>add_partial</code>, <code>divide</code></td><td>Объединяет и усредняет локальные результаты.</td></tr><tr><td><code>pack</code>, <code>unpack</code></td><td>Упаковывают структуру результата для MPI.</td></tr><tr><td><code>reference_result</code></td><td>Считает последовательный эталон.</td></tr><tr><td><code>main</code></td><td>Выбирает режим, назначает диапазон, измеряет время.</td></tr>
+</tbody></table></div>
+<p><a href="src/mlp_bench.cpp">Исходный код</a> · <a href="scripts/run_local.sh">OpenMP-скрипт</a> · <a href="scripts/run_mpi_local.sh">MPI-скрипт</a> · <a href="report/build/main.pdf">PDF отчёта</a></p></section>
+
+<section id="experiment"><h2>10. Замер и команды</h2>
+<div class="grid"><div class="mini-card"><h3>До таймера</h3><p>CSV читается, признаки нормализуются, создаётся эталон. Начальный MPI-барьер тоже до таймера.</p></div><div class="mini-card"><h3>Внутри таймера</h3><p>Вычисление диапазона, MPI_Reduce и завершающий барьер.</p></div><div class="mini-card"><h3>Повторы</h3><p>Один прогрев исключается, затем делается девять измерений и берётся медиана.</p></div><div class="mini-card"><h3>Корректность</h3><p>Loss и каждая компонента градиента сравниваются с последовательным эталоном.</p></div></div>
+<p>Команды запускаются из корня <code>/Users/i.chetvergov/poly/sem5/supercomp/cw</code>:</p>
+<pre><code>./scripts/build.sh mpi
+./scripts/run_local.sh | tee results/local_raw.txt
+./scripts/run_mpi_local.sh | tee results/mpi_raw.txt</code></pre>
+<p>Примеры отдельных режимов:</p><pre><code>OMP_NUM_THREADS=4 ./build/mlp_bench omp data/higgs_1m.csv 1000000
+
+OMP_NUM_THREADS=1 mpirun --oversubscribe -np 4 \
+  ./build/mlp_bench mpi data/higgs_1m.csv 1000000
+
+OMP_NUM_THREADS=4 mpirun --oversubscribe -np 2 \
+  ./build/mlp_bench hybrid data/higgs_1m.csv 1000000</code></pre>
+<p><code>--oversubscribe</code> разрешает MPI создать запрошенное количество процессов, даже если оно больше числа доступных ядер. Дополнительных ядер это не создаёт: процессы делят процессорное время.</p>
+<p>Таблица и графики пересобираются командами <code>python3 scripts/plot_results.py</code> и <code>python3 scripts/plot_parallelism.py</code>.</p></section>
+
+<section id="results"><h2>11. Результаты и смысл</h2>
+<p>Измерения выполнены на Apple M3 Pro с 12 ядрами CPU, 18 ГБ объединённой памяти, macOS 26.7.1, GCC 16.2.0 и Open MPI 5.0.11. Все MPI-процессы запускались на одном компьютере.</p>
+<div class="table-wrap"><table><thead><tr><th>Режим</th><th>Процессы × потоки</th><th>Всего</th><th>Время</th><th>Ускорение</th><th>Эффективность</th></tr></thead><tbody>
+<tr><td>Последовательно</td><td>1 × 1</td><td>1</td><td>17,969 с</td><td>1,00</td><td>1,00</td></tr><tr><td>OpenMP</td><td>1 × 1</td><td>1</td><td>19,093 с</td><td>0,94</td><td>0,94</td></tr><tr><td>OpenMP</td><td>1 × 2</td><td>2</td><td>9,528 с</td><td>1,89</td><td>0,94</td></tr><tr><td>OpenMP</td><td>1 × 4</td><td>4</td><td>4,795 с</td><td>3,75</td><td>0,94</td></tr><tr><td>OpenMP</td><td>1 × 8</td><td>8</td><td>2,894 с</td><td>6,21</td><td>0,78</td></tr><tr><td>MPI</td><td>2 × 1</td><td>2</td><td>9,215 с</td><td>1,95</td><td>0,97</td></tr><tr><td>MPI</td><td>4 × 1</td><td>4</td><td>4,749 с</td><td>3,78</td><td>0,95</td></tr><tr><td>MPI</td><td>8 × 1</td><td>8</td><td>3,576 с</td><td>5,02</td><td>0,63</td></tr><tr><td>Гибридный</td><td>2 × 2</td><td>4</td><td>6,442 с</td><td>2,79</td><td>0,70</td></tr><tr><td>Гибридный</td><td>2 × 4</td><td>8</td><td>2,983 с</td><td>6,02</td><td>0,75</td></tr><tr><td>Гибридный</td><td>4 × 2</td><td>8</td><td>2,989 с</td><td>6,01</td><td>0,75</td></tr>
+</tbody></table></div>
+<div class="svg-wrap"><svg viewBox="0 0 900 440" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Медианное время вычислительного прохода</title><desc id="chart-desc">OpenMP восемь потоков: 2,894 секунды; MPI восемь процессов: 3,576; последовательный режим: 17,969.</desc>
+<rect width="900" height="440" rx="14" fill="#fbfdfe"/><g font-family="-apple-system,Segoe UI,sans-serif" fill="#526879" font-size="12"><text x="132" y="35">Медианное время, секунды · меньше — быстрее</text><g stroke="#d9e4e9"><path d="M140 55 V382 M315 55 V382 M490 55 V382 M665 55 V382 M840 55 V382"/><path d="M140 382 H840"/></g><text x="136" y="405">0</text><text x="307" y="405">5</text><text x="480" y="405">10</text><text x="652" y="405">15</text><text x="826" y="405">20</text></g>
+<g font-family="-apple-system,Segoe UI,sans-serif" font-size="13" fill="#1e3c4d"><text x="15" y="83">Последовательно</text><text x="15" y="111">OpenMP 1</text><text x="15" y="139">OpenMP 2</text><text x="15" y="167">OpenMP 4</text><text x="15" y="195">OpenMP 8</text><text x="15" y="223">MPI 2</text><text x="15" y="251">MPI 4</text><text x="15" y="279">MPI 8</text><text x="15" y="307">Гибрид 2×2</text><text x="15" y="335">Гибрид 2×4</text><text x="15" y="363">Гибрид 4×2</text></g>
+<g><rect x="140" y="67" width="629" height="18" rx="5" fill="#667784"/><rect x="140" y="95" width="668" height="18" rx="5" fill="#3b83a3"/><rect x="140" y="123" width="333" height="18" rx="5" fill="#3b83a3"/><rect x="140" y="151" width="168" height="18" rx="5" fill="#3b83a3"/><rect x="140" y="179" width="101" height="18" rx="5" fill="#3b83a3"/><rect x="140" y="207" width="323" height="18" rx="5" fill="#d18a36"/><rect x="140" y="235" width="166" height="18" rx="5" fill="#d18a36"/><rect x="140" y="263" width="125" height="18" rx="5" fill="#d18a36"/><rect x="140" y="291" width="225" height="18" rx="5" fill="#4b987b"/><rect x="140" y="319" width="104" height="18" rx="5" fill="#4b987b"/><rect x="140" y="347" width="105" height="18" rx="5" fill="#4b987b"/></g></svg></div>
+<h3>Ускорение и эффективность</h3><div class="math">Sₚ = T₁ / Tₚ &nbsp; · &nbsp; Eₚ = Sₚ / P</div>
+<ul><li>OpenMP на восьми потоках быстрее последовательного варианта в 6,21 раза.</li><li>MPI на восьми процессах — в 5,02 раза.</li><li>Гибридные варианты на восьми исполнителях — примерно в 6 раз.</li><li>Идеальное ускорение на восьми исполнителях было бы 8×. Реальное ниже из-за сложения, синхронизации, планирования потоков и конечной пропускной способности.</li><li>MPI на восьми процессах уступил OpenMP на восьми потоках. Это результат одной конфигурации на одном компьютере, не универсальный закон.</li></ul>
+<div class="callout good"><strong>Корректность:</strong> loss во всех режимах равен <code>0,704050192941</code>, максимальная абсолютная ошибка loss или компоненты градиента относительно последовательного эталона меньше <code>9,55 × 10⁻¹⁵</code>. Разница последних знаков связана с порядком сложения чисел с плавающей точкой.</div></section>
+
+<section id="defense"><h2>12. Как защищать работу</h2>
+<h3>Короткий рассказ</h3><div class="mini-card">
+<p>«Я сравнил время вычисления бинарной кросс-энтропии и градиента MLP на миллионе объектов HIGGS. Архитектура сети — 28–128–64–32–1, всего 14 081 параметр. Веса фиксированы: программа не обучает модель, а считает один проход loss и градиента.</p>
+<p>В OpenMP цикл по строкам делится между потоками общей памяти; у каждого свой частичный аккумулятор. В MPI диапазоны распределяются между процессами с раздельной памятью, а MPI_Reduce объединяет их результаты на ранге 0. Гибрид использует оба уровня.</p>
+<p>Последовательный проход занял 17,97 секунды. OpenMP на восьми потоках — 2,89 секунды, MPI на восьми процессах — 3,58 секунды. Ошибка относительно последовательного эталона меньше 10⁻¹⁴. Все MPI-процессы были на одной машине, поэтому межузловую производительность работа не измеряет».</p></div>
+<h3>Вопросы преподавателя</h3>
+<details><summary>Что именно обучается?</summary><div><p>Ничего: обновления параметров и эпох нет. Измеряется loss и градиент при фиксированных весах.</p></div></details>
+<details><summary>Почему строки распараллеливаются?</summary><div><p>При фиксированных весах вклад каждой строки независим. Частные результаты можно сложить.</p></div></details>
+<details><summary>Почему у OpenMP общая память, а у MPI отдельная?</summary><div><p>OpenMP создаёт потоки внутри процесса. MPI запускает процессы с отдельной памятью; результаты объединяются функцией MPI_Reduce.</p></div></details>
+<details><summary>Вы закрепляли потоки за ядрами?</summary><div><p>Нет. Число задавалось OMP_NUM_THREADS, affinity не настраивалась. Размещением занимались runtime OpenMP и операционная система.</p></div></details>
+<details><summary>Почему ускорение не равно количеству потоков?</summary><div><p>Есть расходы на управление, синхронизацию и суммирование. Аппаратные ресурсы и пропускная способность памяти конечны.</p></div></details>
+<details><summary>MPI запускался на кластере?</summary><div><p>Нет. Все процессы работали на одной машине, сеть между узлами не измерялась.</p></div></details>
+<details><summary>Почему у каждого MPI-процесса полный CSV?</summary><div><p>В учебной реализации каждый процесс независимо загружает данные, но обрабатывает свой диапазон. Загрузка вынесена за таймер.</p></div></details></section>
+
+<section id="glossary"><h2>13. Словарь</h2><dl class="glossary">
+<dt>Строка / объект</dt><dd>Один пример HIGGS: 28 признаков и метка класса.</dd><dt>Параметр</dt><dd>Вес или смещение сети; всего 14 081.</dd><dt>Loss</dt><dd>Число, показывающее ошибку предсказания относительно метки.</dd><dt>Градиент</dt><dd>Производные loss по параметрам сети.</dd><dt>Эпоха</dt><dd>Полный проход по обучающим данным; в курсовой эпох нет.</dd><dt>ReLU</dt><dd>Функция max(0, x) в скрытых слоях.</dd><dt>Сигмоида</dt><dd>Преобразует выходной логит в число от 0 до 1.</dd><dt>Поток</dt><dd>Программный исполнитель внутри процесса; потоки OpenMP делят память.</dd><dt>Процесс</dt><dd>Запущенная программа с отдельным адресным пространством.</dd><dt>Ранг</dt><dd>Номер MPI-процесса в группе.</dd><dt>Reduction</dt><dd>Объединение частичных значений, например сложение градиентов.</dd><dt>Speedup</dt><dd>Отношение последовательного времени к параллельному: S = T₁/Tₚ.</dd><dt>Эффективность</dt><dd>Ускорение, делённое на количество исполнителей: E = S/P.</dd><dt>Эталон</dt><dd>Последовательный результат для проверки параллельных версий.</dd>
+</dl></section>
+
+<section id="files"><h2>14. Файлы проекта</h2><ul class="check">
+<li><a href="src/mlp_bench.cpp">src/mlp_bench.cpp</a> — исходный код.</li><li><a href="scripts/run_local.sh">scripts/run_local.sh</a> — последовательный и OpenMP-прогоны.</li><li><a href="scripts/run_mpi_local.sh">scripts/run_mpi_local.sh</a> — MPI и гибридные конфигурации.</li><li><a href="results/local_raw.txt">results/local_raw.txt</a> и <a href="results/mpi_raw.txt">results/mpi_raw.txt</a> — выводы запусков.</li><li><a href="results/performance.csv">results/performance.csv</a> — сводные результаты.</li><li><a href="report/build/main.pdf">report/build/main.pdf</a> — отчёт.</li><li><a href="README.md">README.md</a> — команды проекта.</li>
+</ul><div class="callout"><strong>Главная мысль:</strong> между режимами не меняется математика сети. Меняется то, кто считает независимые строки и как складывает частичные градиенты.</div></section>
+</main></div>
+<footer>Страница автономна: схемы и график встроены, сторонние библиотеки не нужны. Ссылки открываются относительно папки проекта.<br><a href="#top">Наверх ↑</a></footer>
+</body></html>

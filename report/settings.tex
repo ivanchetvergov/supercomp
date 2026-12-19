@@ -1,0 +1,30 @@
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{PT Serif}
+\newfontfamily\cyrillicfont{PT Serif}
+\setmonofont{PT Mono}
+\newfontfamily\cyrillicfonttt{PT Mono}
+\usepackage[left=20mm,top=20mm,right=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,tabularx,float,listings,needspace,xurl,indentfirst}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.02}
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  numbers=none,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=b
+}
+\renewcommand{\lstlistingname}{Листинг}

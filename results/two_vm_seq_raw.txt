@@ -1,0 +1,12 @@
+mode=seq
+samples=1000000
+features=28
+layers=28,128,64,32,1
+parameters=14081
+processes=1
+threads_per_process=1
+loss=0.704050192941
+max_abs_error=0
+median_seconds=18.6423958
+min_seconds=18.389195946
+max_seconds=19.253934674

@@ -1,0 +1,72 @@
+mode=mpi processes=2 threads_per_process=1
+mode=mpi
+samples=500000
+features=28
+hidden=32
+processes=2
+threads_per_process=1
+loss=0.799696327138
+max_abs_error=1.98729921408e-14
+median_seconds=0.15987
+min_seconds=0.159275
+max_seconds=0.161541
+mode=mpi processes=4 threads_per_process=1
+mode=mpi
+samples=500000
+features=28
+hidden=32
+processes=4
+threads_per_process=1
+loss=0.799696327138
+max_abs_error=2.50910403565e-14
+median_seconds=0.081967
+min_seconds=0.081518
+max_seconds=0.082934
+mode=mpi processes=8 threads_per_process=1
+mode=mpi
+samples=500000
+features=28
+hidden=32
+processes=8
+threads_per_process=1
+loss=0.799696327138
+max_abs_error=3.2640556924e-14
+median_seconds=0.049302
+min_seconds=0.048238
+max_seconds=0.049649
+mode=hybrid processes=2 threads_per_process=2
+mode=hybrid
+samples=500000
+features=28
+hidden=32
+processes=2
+threads_per_process=2
+loss=0.799696327138
+max_abs_error=2.50910403565e-14
+median_seconds=0.085407
+min_seconds=0.085126
+max_seconds=0.087475
+mode=hybrid processes=2 threads_per_process=4
+mode=hybrid
+samples=500000
+features=28
+hidden=32
+processes=2
+threads_per_process=4
+loss=0.799696327138
+max_abs_error=3.27515792264e-14
+median_seconds=0.054605
+min_seconds=0.051717
+max_seconds=0.060135
+mode=hybrid processes=4 threads_per_process=2
+mode=hybrid
+samples=500000
+features=28
+hidden=32
+processes=4
+threads_per_process=2
+loss=0.799696327138
+max_abs_error=3.27515792264e-14
+median_seconds=0.051107
+min_seconds=0.049153
+max_seconds=0.052228

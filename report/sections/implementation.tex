@@ -1,0 +1,62 @@
+\section{Реализация}
+
+Программа написана на C++17. Во всех режимах используются одни и те же строки выборки, веса и функция \texttt{add\_sample}. Она вычисляет потерю для одной строки и добавляет вклад этой строки в градиент. Для измерения длительности используется \texttt{std::chrono::steady\_clock} \cite{cpp_clock}.
+
+\subsection{Разбиение по строкам}
+
+При фиксированных весах вклад одной строки не зависит от остальных. Пусть $N$~— число строк, $P$~— число процессов MPI и $r$~— ранг процесса. Ранг $r$ обрабатывает полуинтервал
+\[
+ I_r=\left[\left\lfloor\frac{rN}{P}\right\rfloor,
+             \left\lfloor\frac{(r+1)N}{P}\right\rfloor\right),
+ \qquad r=0,\ldots,P-1.
+\]
+Интервалы покрывают всю выборку и отличаются по длине не более чем на одну строку. Обозначим сумму потерь на интервале через $L_r^{\mathrm{sum}}$, а сумму градиентов через $G_r$. Тогда
+\[
+ L=\frac{1}{N}\sum_{r=0}^{P-1} L_r^{\mathrm{sum}},
+ \qquad \nabla L=\frac{1}{N}\sum_{r=0}^{P-1}G_r.
+\]
+Для объединения результатов достаточно сложить 14\,082 числа на исполнителя. Объекты между исполнителями во время расчёта не пересылаются. На рисунке~\ref{fig:parallelization} показано, где хранятся данные и где складываются суммы.
+
+\subsection{Последовательный вариант}
+
+В контрольной серии на Debian один поток проходит по всем строкам в обычном цикле и накапливает потерю и компоненты градиента в одной структуре \texttt{Partial}. После прохода суммы делятся на $N$. В первой серии на Mac последовательный режим выполнял тот же расчёт внутри сериализованной области OpenMP.
+
+\Needspace{10\baselineskip}
+\subsection{OpenMP}
+
+Директива \texttt{omp parallel} создаёт команду потоков. Директива \texttt{omp for schedule(static)} распределяет строки между ними. Каждый поток изменяет только свой аккумулятор \texttt{Partial}. После завершения параллельной области основной поток складывает аккумуляторы \cite{openmp_spec}.
+
+\begin{lstlisting}[caption={Распределение строк между потоками OpenMP},label={lst:omp-loop}]
+std::vector<Partial> partials(omp_get_max_threads());
+#pragma omp parallel
+{
+    const int thread = omp_get_thread_num();
+#pragma omp for schedule(static)
+    for (std::size_t index = begin; index < end; ++index)
+        add_sample(data, index, model, partials[thread]);
+}
+\end{lstlisting}
+
+\subsection{MPI}
+
+Каждый процесс читает полную копию CSV и вычисляет вклад своего диапазона. \texttt{MPI\_Reduce} складывает частичные результаты и возвращает сумму на ранге~0. Режим MPI обрабатывает диапазон обычным циклом. В первой серии все ранги работали на Mac, в контрольной серии ранги запускались на одном или двух виртуальных узлах \cite{mpi_reduce}.
+
+\subsection{Гибридный вариант}
+
+OpenMP распределяет диапазон MPI-процесса между его потоками. После завершения параллельной области основной поток вызывает \texttt{MPI\_Reduce}. В контрольной серии программа запрашивает \texttt{MPI\_THREAD\_FUNNELED}: в процессе может работать несколько потоков, к MPI обращается только главный поток.
+
+\begin{lstlisting}[caption={Сбор частичных сумм на процессе с рангом 0},label={lst:mpi-reduce}]
+std::vector<double> reduced(rank == 0 ? value_count : 0);
+MPI_Reduce(local_values.data(), reduced.data(), value_count,
+           MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+if (rank == 0)
+    final_values = std::move(reduced);
+\end{lstlisting}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../results/parallelization.png}
+\caption{Разделение строк выборки и объединение частичных результатов}
+\label{fig:parallelization}
+\end{figure}
