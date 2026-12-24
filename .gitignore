@@ -1,5 +1,7 @@
 /build/
 /data/*.csv
+!/data/higgs_sample_10000.csv
+!/data/higgs_1m.csv
 
 .DS_Store
 /.venv/
