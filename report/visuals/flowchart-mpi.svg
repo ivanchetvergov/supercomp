@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="670" height="371" viewBox="0 0 670 371" role="img" aria-labelledby="title">
+  <title id="title">Один проход MPI</title>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z"/>
+    </marker>
+  </defs>
+  <style>
+    rect, .line, .arrow { stroke:#111; stroke-width:1.5; }
+    rect { fill:white; }
+    .line, .arrow { fill:none; }
+    .arrow { marker-end:url(#arrow); }
+    text { font-family:Arial,Helvetica,sans-serif; font-size:18px; text-anchor:middle; fill:#111; }
+    .rank { font-weight:bold; }
+  </style>
+  <rect x="247" y="4" width="176" height="30" rx="15"/>
+  <text x="335" y="25.12">Начало прохода</text>
+  <path class="arrow" d="M335 34V49"/>
+  <rect x="35" y="49" width="600" height="36"/>
+  <text x="335" y="73.12">Все ранги выполняют MPI_Barrier и запускают таймер</text>
+  <path class="arrow" d="M335 85V94H172V109"/>
+  <path class="arrow" d="M335 94H498V109"/>
+  <rect x="22" y="109" width="300" height="65"/>
+  <text x="172" y="137.62">Ранг 0  ·  Строки 1–500 000</text>
+  <text x="172" y="157.62">Один поток считает свой Partial</text>
+  <rect x="348" y="109" width="300" height="65"/>
+  <text x="498" y="137.62">Ранг 1  ·  Строки 500 001–1 000 000</text>
+  <text x="498" y="157.62">Один поток считает свой Partial</text>
+  <path class="arrow" d="M172 174V239"/>
+  <text x="245" y="230">Массив сумм</text>
+  <path class="arrow" d="M498 174V239"/>
+  <text x="571" y="230">Массив сумм</text>
+  <rect x="35" y="239" width="600" height="44"/>
+  <text x="335" y="257.12">MPI_Reduce с MPI_SUM</text>
+  <text x="335" y="277.12">Сумму по всем строкам получает ранг 0</text>
+  <path class="arrow" d="M335 283V295"/>
+  <rect x="35" y="295" width="600" height="30"/>
+  <text x="335" y="316.12">Все ранги выполняют MPI_Barrier и завершают замер</text>
+  <path class="arrow" d="M335 325V337"/>
+  <rect x="247" y="337" width="176" height="30" rx="15"/>
+  <text x="335" y="358.12">Конец прохода</text>
+</svg>

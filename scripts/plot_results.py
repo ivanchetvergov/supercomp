@@ -3,8 +3,10 @@
 
 import csv
 from pathlib import Path
+import re
 
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 
 ROOT = Path(__file__).resolve().parents[1]
 COLORS = {"Последовательно": "#555555", "OpenMP": "#3973ac", "MPI": "#d47a28", "Гибридный": "#4b8c5a"}
@@ -13,12 +15,15 @@ COLORS = {"Последовательно": "#555555", "OpenMP": "#3973ac", "MPI
 def read_runs(path):
     runs = []
     current = None
+    nodes = None
     for line in path.read_text().splitlines():
-        if line.startswith("mode="):
+        if line.startswith("config="):
+            nodes = int(re.search(r"\bnodes=(\d+)", line).group(1))
+        elif line.startswith("mode="):
             if " " not in line:
                 if current:
                     runs.append(current)
-                current = {"mode": line.split("=", 1)[1]}
+                current = {"mode": line.split("=", 1)[1], "nodes": nodes}
         elif current and "=" in line:
             key, value = line.split("=", 1)
             current[key] = value
@@ -60,63 +65,91 @@ with output_csv.open("w", newline="", encoding="utf-8-sig") as output:
     writer.writeheader()
     writer.writerows(rows)
 
-fig, axis = plt.subplots(figsize=(10, 5.5))
-positions = list(range(len(rows)))
-axis.barh(positions, [row["Медиана, с"] for row in rows],
-          color=[COLORS[row["Вариант"]] for row in rows])
-axis.set_yticks(positions)
-axis.set_yticklabels([
-    f"{row['Вариант']} ({row['Процессы']}×{row['Потоки на процесс']})" for row in rows
-])
-axis.invert_yaxis()
-axis.set_xlabel("Медианное время, с")
-axis.set_title("Время вычисления loss и градиентов")
-axis.grid(axis="x", alpha=0.25)
-fig.tight_layout()
-fig.savefig(ROOT / "results/performance.png", dpi=180)
+plt.rcParams.update({
+    "font.size": 11,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "pdf.fonttype": 42,
+})
 
-# Сопоставляем ускорение с идеальным случаем и считаем долю этого ускорения.
-fig, (speed_axis, efficiency_axis) = plt.subplots(1, 2, figsize=(11, 4.4))
-series = {
-    "OpenMP": [row for row in rows if row["Вариант"] == "OpenMP"],
-    "MPI": [row for row in rows if row["Вариант"] == "MPI"],
-}
-for name, points in series.items():
-    points.sort(key=lambda row: row["Всего работников"])
-    workers = [row["Всего работников"] for row in points]
-    speedups = [row["Ускорение"] for row in points]
-    efficiencies = [row["Ускорение"] / row["Всего работников"] for row in points]
-    speed_axis.plot(workers, speedups, marker="o", label=name)
-    efficiency_axis.plot(workers, efficiencies, marker="o", label=name)
-hybrid = [row for row in rows if row["Вариант"] == "Гибридный"]
-for row in hybrid:
-    workers = row["Всего работников"]
-    speed = row["Ускорение"]
-    efficiency = speed / workers
-    offset = -0.12 if row["Процессы"] == 2 and row["Потоки на процесс"] == 4 else 0.12
-    x = workers + offset if workers == 8 else workers
-    speed_axis.scatter(x, speed, marker="^", color=COLORS["Гибридный"],
-                       label="Гибридный" if row is hybrid[0] else None)
-    efficiency_axis.scatter(x, efficiency, marker="^", color=COLORS["Гибридный"],
-                            label="Гибридный" if row is hybrid[0] else None)
-    speed_axis.annotate(f"{row['Процессы']}×{row['Потоки на процесс']}",
-                        (x, speed),
-                        xytext=(0, 9 if row["Процессы"] == 2 else -13),
-                        textcoords="offset points",
-                        ha="center", fontsize=8)
-speed_axis.plot([1, 2, 4, 8], [1, 2, 4, 8], "k--", alpha=0.55, label="Идеальное ускорение")
-speed_axis.set_title("Ускорение")
-speed_axis.set_xlabel("Потоки или MPI-процессы")
-speed_axis.set_ylabel("T₁ / Tₚ")
-speed_axis.set_xticks([1, 2, 4, 8])
-speed_axis.grid(alpha=0.25)
-speed_axis.legend(fontsize=8)
-efficiency_axis.set_title("Эффективность")
-efficiency_axis.set_xlabel("Потоки или MPI-процессы")
-efficiency_axis.set_ylabel("Ускорение / число работников")
-efficiency_axis.set_xticks([1, 2, 4, 8])
-efficiency_axis.set_ylim(0, 1.1)
-efficiency_axis.grid(alpha=0.25)
-efficiency_axis.legend(fontsize=8)
-fig.tight_layout()
-fig.savefig(ROOT / "results/speedup_efficiency.png", dpi=180)
+
+def decimal_comma(value, _position):
+    return f"{value:g}".replace(".", ",")
+
+
+def time_chart(labels, medians, colors, output, *, limits):
+    fig, axis = plt.subplots(figsize=(7.1, 4.35), layout="constrained")
+    positions = list(range(len(labels)))
+    axis.set_yticks(positions, labels)
+    axis.invert_yaxis()
+    axis.set_xlabel("Время, с")
+    axis.xaxis.set_major_formatter(FuncFormatter(decimal_comma))
+    axis.set_axisbelow(True)
+    axis.grid(axis="x", color="#dfe4ea")
+    lower, upper = limits
+    axis.set_xlim(0, max(upper) + 1.5)
+    for pos, median, left, right, color in zip(positions, medians, lower, upper, colors):
+        axis.errorbar(median, pos, xerr=[[median - left], [right - median]],
+                      fmt="o", capsize=4, color=color)
+    fig.savefig(ROOT / "results" / output)
+    plt.close(fig)
+
+
+time_chart(
+    [f"{row['Вариант']} ({row['Процессы']} × {row['Потоки на процесс']})" for row in rows],
+    [row["Медиана, с"] for row in rows],
+    [COLORS[row["Вариант"]] for row in rows],
+    "performance_mac.pdf",
+    limits=([row["Минимум, с"] for row in rows], [row["Максимум, с"] for row in rows]),
+)
+
+
+def mac_scaling_chart(efficiency):
+    fig, axis = plt.subplots(figsize=(7.1, 3.63), layout="constrained")
+    axis.set_xlabel("Число исполнителей")
+    axis.set_ylabel("Эффективность" if efficiency else "Ускорение")
+    axis.set_xticks([1, 2, 4, 8])
+    axis.set_xlim(0.7, 8.5)
+    axis.set_ylim((0.5, 1.06) if efficiency else (0.5, 8.5))
+    axis.yaxis.set_major_formatter(FuncFormatter(decimal_comma))
+    axis.set_axisbelow(True)
+    axis.grid(color="#e3e7ec")
+
+    def value(row):
+        return row["Ускорение"] / row["Всего работников"] if efficiency else row["Ускорение"]
+
+    for name, marker in [("OpenMP", "o"), ("MPI", "s"), ("Гибридный", "^")]:
+        points = sorted((row for row in rows if row["Вариант"] == name),
+                        key=lambda row: row["Всего работников"])
+        axis.plot([row["Всего работников"] for row in points], [value(row) for row in points],
+                  color=COLORS[name], marker=marker, linewidth=1.8, markersize=6,
+                  linestyle="none" if name == "Гибридный" else "-", label=name)
+    axis.plot([1, 8], [1, 1] if efficiency else [1, 8],
+              color="#747b85", linestyle="--", linewidth=1.2,
+              label="Идеальная эффективность" if efficiency else "Линейное ускорение")
+    axis.annotate("2 × 2", (4, value(next(row for row in rows if row["Вариант"] == "Гибридный"))),
+                  xytext=(6, -13), textcoords="offset points", fontsize=10)
+    eight_worker_hybrid = [value(row) for row in rows
+                           if row["Вариант"] == "Гибридный" and row["Всего работников"] == 8]
+    axis.annotate("2 × 4 и 4 × 2", (8, min(eight_worker_hybrid)),
+                  xytext=(-11, -13), textcoords="offset points", ha="right", fontsize=10,
+                  bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.6})
+    axis.legend(loc="lower left" if efficiency else "upper left", frameon=False, fontsize=10)
+    filename = "efficiency_mac.pdf" if efficiency else "speedup_mac.pdf"
+    fig.savefig(ROOT / "results" / filename)
+    plt.close(fig)
+
+
+mac_scaling_chart(efficiency=False)
+mac_scaling_chart(efficiency=True)
+
+virtual_runs = read_runs(ROOT / "results/two_vm_control_raw.txt")
+time_chart(
+    [f"{labels[run['mode']]} ({run['processes']} × {run['threads_per_process']}, "
+     f"{run['nodes']} {'узел' if run['nodes'] == 1 else 'узла'})" for run in virtual_runs],
+    [float(run["median_seconds"]) for run in virtual_runs],
+    [COLORS[labels[run["mode"]]] for run in virtual_runs],
+    "performance_virtual_nodes.pdf",
+    limits=([float(run["min_seconds"]) for run in virtual_runs],
+            [float(run["max_seconds"]) for run in virtual_runs]),
+)

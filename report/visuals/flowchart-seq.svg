@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="84" viewBox="0 0 680 84" role="img" aria-labelledby="title">
+  <title id="title">Один последовательный проход</title>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z"/>
+    </marker>
+  </defs>
+  <style>
+    rect, .line, .arrow { stroke:#111; stroke-width:1.5; }
+    rect { fill:white; }
+    .line, .arrow { fill:none; }
+    .arrow { marker-end:url(#arrow); }
+    text { font-family:Arial,Helvetica,sans-serif; font-size:18px; text-anchor:middle; fill:#111; }
+    .rank { font-weight:bold; }
+  </style>
+  <rect x="4" y="23" width="72" height="38" rx="19"/>
+  <text x="40" y="48">Начало</text>
+  <path class="arrow" d="M76 42H92"/>
+  <rect x="92" y="9" width="108" height="66"/>
+  <text x="146" y="38">Запустить</text>
+  <text x="146" y="59">таймер</text>
+  <path class="arrow" d="M200 42H216"/>
+  <rect x="216" y="9" width="132" height="66"/>
+  <text x="282" y="28">Пройти</text>
+  <text x="282" y="48">все строки</text>
+  <text x="282" y="68">одним потоком</text>
+  <path class="arrow" d="M348 42H364"/>
+  <rect x="364" y="9" width="120" height="66"/>
+  <text x="424" y="28">Упаковать</text>
+  <text x="424" y="48">сумму потерь</text>
+  <text x="424" y="68">и градиент</text>
+  <path class="arrow" d="M484 42H500"/>
+  <rect x="500" y="9" width="104" height="66"/>
+  <text x="552" y="38">Завершить</text>
+  <text x="552" y="59">замер</text>
+  <path class="arrow" d="M604 42H620"/>
+  <rect x="620" y="23" width="56" height="38" rx="19"/>
+  <text x="648" y="48">Конец</text>
+</svg>

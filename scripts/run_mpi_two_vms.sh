@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 node_a=cn01
-node_b=cn03
+node_b=cn02
 trials="${1:-5}"
 [[ "$trials" =~ ^[1-9][0-9]*$ ]] || { echo "укажите положительное число замеров" >&2; exit 1; }
 
@@ -23,10 +23,10 @@ for node in "$node_a" "$node_b"; do
   fi
 done
 
-ssh -o BatchMode=yes "$node_a" 'ssh -o BatchMode=yes cn03 true'
+ssh -o BatchMode=yes "$node_a" 'ssh -o BatchMode=yes cn02 true'
 ssh -o BatchMode=yes "$node_a" 'cd ~/cw/report-bench &&
   mpicxx -x c++ -std=c++17 -O3 -DNDEBUG -DUSE_MPI -fopenmp - -o mlp_bench &&
-  scp mlp_bench cn03:~/cw/report-bench/mlp_bench' < "$root/src/mlp_bench.cpp"
+  scp mlp_bench cn02:~/cw/report-bench/mlp_bench' < "$root/src/mlp_bench.cpp"
 
 raw="$root/results/two_vm_control_raw.txt"
 partial="$(mktemp "${raw}.XXXXXX")"
@@ -38,7 +38,7 @@ cd ~/cw/report-bench
 echo "host=$(hostname) cpu=$(nproc) compiler=$(g++ -dumpfullversion)"
 mpirun --version
 sha256sum mlp_bench ../data/higgs_1m.csv
-ssh -n -o BatchMode=yes cn03 'cd ~/cw/report-bench && echo "host=$(hostname) cpu=$(nproc)" &&
+ssh -n -o BatchMode=yes cn02 'cd ~/cw/report-bench && echo "host=$(hostname) cpu=$(nproc)" &&
   sha256sum mlp_bench ../data/higgs_1m.csv'
 
 export OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close
@@ -64,10 +64,10 @@ run_local seq 1 0
 run_local omp 1 0
 run_local omp 2 0,1
 run_mpi mpi cn01 1 1 1
-run_mpi mpi cn01,cn03 2 1 1
-run_mpi mpi cn01:2,cn03:2 2 2 1
-run_mpi hybrid cn01,cn03 2 1 1
-run_mpi hybrid cn01:2,cn03:2 2 1 2
+run_mpi mpi cn01,cn02 2 1 1
+run_mpi mpi cn01:2,cn02:2 2 2 1
+run_mpi hybrid cn01,cn02 2 1 1
+run_mpi hybrid cn01:2,cn02:2 2 1 2
 REMOTE
 if [[ "$(grep -c '^median_seconds=' "$partial")" -ne 8 ]]; then
   echo "получены не все восемь результатов" >&2

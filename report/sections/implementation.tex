@@ -1,62 +1,133 @@
 \section{Реализация}
 
-Программа написана на C++17. Во всех режимах используются одни и те же строки выборки, веса и функция \texttt{add\_sample}. Она вычисляет потерю для одной строки и добавляет вклад этой строки в градиент. Для измерения длительности используется \texttt{std::chrono::steady\_clock} \cite{cpp_clock}.
+Программа написана на C++17. Для всех вариантов используются одни и те же строки выборки, фиксированные веса и функция \texttt{add\_sample}. Она выполняет прямой проход сети для одной строки, вычисляет бинарную кросс-энтропию и добавляет производные по всем весам и смещениям в аккумулятор \texttt{Partial}. Так как веса при расчёте не меняются, строки можно обрабатывать независимо. Во всех параллельных режимах различается только распределение строк и объединение частичных сумм.
 
-\subsection{Разбиение по строкам}
+Структура \texttt{Partial} хранит накопленную сумму функции потерь и вектор градиента. Для последовательного расчёта используется один такой объект, OpenMP создаёт отдельный объект на поток, а MPI формирует итог процесса из его локального диапазона.
 
-При фиксированных весах вклад одной строки не зависит от остальных. Пусть $N$~— число строк, $P$~— число процессов MPI и $r$~— ранг процесса. Ранг $r$ обрабатывает полуинтервал
-\[
- I_r=\left[\left\lfloor\frac{rN}{P}\right\rfloor,
-             \left\lfloor\frac{(r+1)N}{P}\right\rfloor\right),
- \qquad r=0,\ldots,P-1.
-\]
-Интервалы покрывают всю выборку и отличаются по длине не более чем на одну строку. Обозначим сумму потерь на интервале через $L_r^{\mathrm{sum}}$, а сумму градиентов через $G_r$. Тогда
-\[
- L=\frac{1}{N}\sum_{r=0}^{P-1} L_r^{\mathrm{sum}},
- \qquad \nabla L=\frac{1}{N}\sum_{r=0}^{P-1}G_r.
-\]
-Для объединения результатов достаточно сложить 14\,082 числа на исполнителя. Объекты между исполнителями во время расчёта не пересылаются. На рисунке~\ref{fig:parallelization} показано, где хранятся данные и где складываются суммы.
+\begin{lstlisting}[caption={Аккумулятор частичной потери и градиента},label={lst:partial}]
+struct Partial {
+    double loss = 0.0;
+    std::array<double, parameter_count> gradient{};
+};
+\end{lstlisting}
 
 \subsection{Последовательный вариант}
 
-В контрольной серии на Debian один поток проходит по всем строкам в обычном цикле и накапливает потерю и компоненты градиента в одной структуре \texttt{Partial}. После прохода суммы делятся на $N$. В первой серии на Mac последовательный режим выполнял тот же расчёт внутри сериализованной области OpenMP.
+Последовательная реализация проходит диапазон строк обычным циклом. Один объект \texttt{Partial} хранит сумму потерь и все компоненты градиента. После прохода суммы делятся на число строк. Этот вариант служит эталоном для проверки результата и базой для расчёта ускорения. В обеих сериях режим \texttt{seq} использует эту последовательную ветвь. В контрольной серии Debian его закрепили за тем же vCPU, что и OpenMP с одним потоком.
 
-\Needspace{10\baselineskip}
+На рисунке~\ref{fig:flow-seq} показан один измеряемый проход последовательной программы.
+
+\begin{figure}[H]
+\centering
+\captionsetup{name=Рисунок,labelsep=gostdash}
+\includegraphics[width=\textwidth]{../results/flowchart-seq.pdf}
+\caption{Последовательный проход}
+\label{fig:flow-seq}
+\end{figure}
+
+\Needspace{16\baselineskip}
 \subsection{OpenMP}
 
-Директива \texttt{omp parallel} создаёт команду потоков. Директива \texttt{omp for schedule(static)} распределяет строки между ними. Каждый поток изменяет только свой аккумулятор \texttt{Partial}. После завершения параллельной области основной поток складывает аккумуляторы \cite{openmp_spec}.
+В OpenMP создаётся команда потоков, а директива \texttt{omp for schedule(static)} распределяет между ними строки диапазона. У каждого потока свой элемент массива \texttt{partials}; поэтому потоки не изменяют один аккумулятор одновременно. После параллельной области основной поток складывает частичные значения через \texttt{add\_partial}. Последовательная ветвь использует обычный цикл по тому же диапазону. В запуске OpenMP с одним потоком сохраняется та же схема работы, что позволяет сравнить её накладные расходы с последовательным вариантом \cite{openmp_spec}.
 
-\begin{lstlisting}[caption={Распределение строк между потоками OpenMP},label={lst:omp-loop}]
+\begin{lstlisting}[caption={Цикл распределения строк между потоками OpenMP},label={lst:omp-loop}]
 std::vector<Partial> partials(omp_get_max_threads());
 #pragma omp parallel
 {
     const int thread = omp_get_thread_num();
-#pragma omp for schedule(static)
+    #pragma omp for schedule(static)
     for (std::size_t index = begin; index < end; ++index)
         add_sample(data, index, model, partials[thread]);
 }
+Partial total;
+for (const Partial& part : partials) add_partial(total, part);
 \end{lstlisting}
 
-\subsection{MPI}
-
-Каждый процесс читает полную копию CSV и вычисляет вклад своего диапазона. \texttt{MPI\_Reduce} складывает частичные результаты и возвращает сумму на ранге~0. Режим MPI обрабатывает диапазон обычным циклом. В первой серии все ранги работали на Mac, в контрольной серии ранги запускались на одном или двух виртуальных узлах \cite{mpi_reduce}.
-
-\subsection{Гибридный вариант}
-
-OpenMP распределяет диапазон MPI-процесса между его потоками. После завершения параллельной области основной поток вызывает \texttt{MPI\_Reduce}. В контрольной серии программа запрашивает \texttt{MPI\_THREAD\_FUNNELED}: в процессе может работать несколько потоков, к MPI обращается только главный поток.
-
-\begin{lstlisting}[caption={Сбор частичных сумм на процессе с рангом 0},label={lst:mpi-reduce}]
-std::vector<double> reduced(rank == 0 ? value_count : 0);
-MPI_Reduce(local_values.data(), reduced.data(), value_count,
-           MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
-if (rank == 0)
-    final_values = std::move(reduced);
-\end{lstlisting}
-
+\Needspace{18\baselineskip}
+На рисунке~\ref{fig:flow-omp} показан проход с двумя потоками. Оба потока работают с общей копией выборки, а их результаты после выхода из параллельной области складывает основной поток.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../results/parallelization.png}
-\caption{Разделение строк выборки и объединение частичных результатов}
-\label{fig:parallelization}
+\captionsetup{name=Рисунок,labelsep=gostdash}
+\includegraphics[width=0.43\textwidth]{../results/flowchart-omp.pdf}
+\caption{Проход с OpenMP}
+\label{fig:flow-omp}
 \end{figure}
+
+\Needspace{15\baselineskip}
+\subsection{MPI}
+
+В MPI каждый процесс получает уникальный ранг и общее число процессов в коммуникаторе \texttt{MPI\_COMM\_WORLD}. В работе использована библиотека Open MPI. Она запускает процессы и обеспечивает обмен между ними. Границы участка выборки каждый процесс вычисляет сам по своему рангу и общему числу процессов. Все процессы загружают CSV целиком, но вычисляют только выделенный диапазон. Поэтому чтение и хранение выборки повторяются в каждом процессе, а строки между рангами не пересылаются. Для ранга $r$ при $P$ процессах границы полуинтервала равны $\lfloor rN/P\rfloor$ и $\lfloor(r+1)N/P\rfloor$. Диапазоны не пересекаются и вместе покрывают все $N$ строк; их длины отличаются не более чем на одну строку.
+
+\Needspace{8\baselineskip}
+До замеров ранг 0 вычисляет последовательный эталон и рассылает его всем процессам. Эта операция нужна для сравнения итоговых векторов и не входит в измеряемый интервал \cite{mpi_bcast}:
+
+\begin{lstlisting}[caption={Рассылка эталонного результата процессам MPI},label={lst:mpi-bcast}]
+if (rank == 0)
+    reference = reference_result(data, model);
+MPI_Bcast(reference.data(), value_count, MPI_DOUBLE,
+          0, MPI_COMM_WORLD);
+\end{lstlisting}
+
+После локального цикла каждый процесс упаковывает сумму потерь и градиента в массив длины 14\,082. Все ранги вызывают \texttt{MPI\_Reduce} с операцией \texttt{MPI\_SUM}; результат редукции записывается на ранг 0. Размер локального массива составляет около 110 КиБ. Исходные строки между процессами не пересылаются. После замера ранг 0 делит полученные суммы на $N$ и сравнивает результат с эталоном \cite{mpi_reduce}.
+
+\Needspace{13\baselineskip}
+\begin{lstlisting}[caption={Получение ранга, разбиение строк и редукция результатов MPI},label={lst:mpi-reduce}]
+int rank = 0;
+int process_count = 1;
+MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+MPI_Comm_size(MPI_COMM_WORLD, &process_count);
+const std::size_t begin = data.size() * static_cast<std::size_t>(rank)
+                        / static_cast<std::size_t>(process_count);
+const std::size_t end = data.size() * static_cast<std::size_t>(rank + 1)
+                      / static_cast<std::size_t>(process_count);
+Partial local = compute_local(data, model, begin, end, use_openmp);
+std::vector<double> local_values = pack(local);
+std::vector<double> reduced(rank == 0 ? value_count : 0);
+MPI_Reduce(local_values.data(), reduced.data(), value_count,
+           MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+if (rank == 0) final_values = std::move(reduced);
+\end{lstlisting}
+
+\Needspace{5\baselineskip}
+Начальный барьер синхронизирует ранги перед запуском таймера. Завершающий барьер входит в замер и позволяет дождаться всех рангов после редукции. По завершении серии процессы освобождают ресурсы MPI вызовом \texttt{MPI\_Finalize}.
+
+\Needspace{19\baselineskip}
+На рисунке~\ref{fig:flow-mpi} показан проход по миллиону строк с двумя рангами. Каждый ранг обрабатывает свой диапазон в одном потоке. Стрелки к \texttt{MPI\_Reduce} показывают, какие данные участвуют в коллективном суммировании.
+
+\begin{figure}[H]
+\centering
+\captionsetup{name=Рисунок,labelsep=gostdash}
+\includegraphics[width=0.91\textwidth]{../results/flowchart-mpi.pdf}
+\caption{Проход MPI с двумя рангами}
+\label{fig:flow-mpi}
+\end{figure}
+
+\Needspace{14\baselineskip}
+\subsection{Гибридный вариант}
+
+В гибридном режиме каждый MPI-процесс вычисляет свой диапазон строк с помощью OpenMP. После завершения параллельной области главный поток складывает суммы потоков и вызывает \texttt{MPI\_Reduce}. Для этого программа запрашивает режим \texttt{MPI\_THREAD\_FUNNELED}, в котором MPI-вызовы выполняет поток, инициализировавший MPI. Если библиотека предоставляет более низкий уровень, программа завершает запуск с ошибкой.
+
+\Needspace{7\baselineskip}
+\begin{lstlisting}[caption={Инициализация MPI с поддержкой OpenMP},label={lst:mpi-thread}]
+const int required = use_openmp ? MPI_THREAD_FUNNELED : MPI_THREAD_SINGLE;
+int provided = MPI_THREAD_SINGLE;
+MPI_Init_thread(&argc, &argv, required, &provided);
+\end{lstlisting}
+
+В запуске с двумя рангами и двумя потоками на ранг каждый процесс обрабатывает 500\,000 строк. Директива \texttt{schedule(static)} делит этот диапазон между двумя потоками. После цикла главный поток складывает их два аккумулятора \texttt{Partial} и упаковывает сумму потерь и 14\,081 компоненту градиента в один массив. В \texttt{MPI\_Reduce} каждый ранг передаёт один такой массив. Корневой процесс получает сумму по миллиону строк.
+
+\Needspace{22\baselineskip}
+На рисунке~\ref{fig:flow-hybrid} видно два этапа сложения. Сначала каждый ранг объединяет результаты своих потоков, затем корневой ранг получает общую сумму через \texttt{MPI\_Reduce}.
+
+\begin{figure}[H]
+\centering
+\captionsetup{name=Рисунок,labelsep=gostdash}
+\includegraphics[width=0.91\textwidth]{../results/flowchart-hybrid.pdf}
+\caption{Гибридный проход MPI и OpenMP}
+\label{fig:flow-hybrid}
+\end{figure}
+
+Перед серией замеров выполняется один прогревочный проход. По сохранённым длительностям измеряемых проходов программа вычисляет медиану, минимум и максимум.
+
+После серии замеров ранг 0 делит итоговую сумму потерь и каждую компоненту градиента на число строк $N$. Затем программа сравнивает эти 14\,082 значения с последовательным эталоном и выводит максимальное абсолютное отклонение.

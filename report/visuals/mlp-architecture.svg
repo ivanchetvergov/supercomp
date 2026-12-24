@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="650" viewBox="0 0 1500 650" role="img" aria-labelledby="title desc">
+<title id="title">Схема полносвязной нейронной сети 28–128–64–32–1</title>
+<desc id="desc">Классическая схема с узлами и связями. Вход содержит 28 признаков. За ним следуют скрытые слои из 128, 64 и 32 нейронов с Relu. Выходной слой содержит один нейрон с сигмоидой. Между соседними слоями полносвязные связи. Показаны только некоторые нейроны.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#697987"/></marker>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#202832}.edge{stroke:#778794;stroke-width:1.5;fill:none;marker-end:url(#arrow)}
+.node{fill:#dcecf7;stroke:#5386aa;stroke-width:2}.label{font-size:23px}.head{font-size:26px;font-weight:700}.count{font-size:22px}.act{font-size:20px;fill:#536675}.dots{font-size:35px;fill:#536675}
+</style></defs><rect width="1500" height="650" fill="#fff"/>
+<path class="edge" d="M151.0,148.6 L405.1,131.7"/>
+<path class="edge" d="M150.5,154.4 L405.6,209.7"/>
+<path class="edge" d="M148.8,159.4 L407.6,288.8"/>
+<path class="edge" d="M145.2,164.5 L411.9,417.8"/>
+<path class="edge" d="M143.2,166.3 L414.3,500.6"/>
+<path class="edge" d="M149.6,237.5 L406.7,138.9"/>
+<path class="edge" d="M150.9,242.9 L405.1,217.5"/>
+<path class="edge" d="M150.7,248.8 L405.4,295.5"/>
+<path class="edge" d="M147.7,256.2 L408.9,421.6"/>
+<path class="edge" d="M145.5,259.2 L411.6,503.1"/>
+<path class="edge" d="M144.2,439.6 L413.0,148.4"/>
+<path class="edge" d="M146.4,441.9 L410.5,230.6"/>
+<path class="edge" d="M148.7,445.4 L407.8,311.5"/>
+<path class="edge" d="M151.0,453.6 L405.1,436.7"/>
+<path class="edge" d="M150.5,459.4 L405.6,514.7"/>
+<path class="edge" d="M142.3,528.0 L415.4,150.3"/>
+<path class="edge" d="M144.1,529.5 L413.2,233.5"/>
+<path class="edge" d="M146.3,531.7 L410.6,315.8"/>
+<path class="edge" d="M149.7,537.8 L406.5,443.6"/>
+<path class="edge" d="M150.9,543.3 L405.1,522.1"/>
+<path class="edge" d="M451.0,130.0 L695.0,130.0"/>
+<path class="edge" d="M450.2,135.9 L696.0,208.0"/>
+<path class="edge" d="M448.1,140.6 L698.4,287.4"/>
+<path class="edge" d="M444.5,145.2 L702.8,416.9"/>
+<path class="edge" d="M442.5,146.9 L705.1,499.9"/>
+<path class="edge" d="M450.2,209.1 L696.0,137.0"/>
+<path class="edge" d="M451.0,215.0 L695.0,215.0"/>
+<path class="edge" d="M450.2,220.9 L696.0,293.0"/>
+<path class="edge" d="M446.7,227.7 L700.1,419.9"/>
+<path class="edge" d="M444.5,230.2 L702.8,501.9"/>
+<path class="edge" d="M448.1,289.4 L698.4,142.6"/>
+<path class="edge" d="M450.2,294.1 L696.0,222.0"/>
+<path class="edge" d="M451.0,300.0 L695.0,300.0"/>
+<path class="edge" d="M449.0,308.9 L697.3,424.4"/>
+<path class="edge" d="M446.7,312.7 L700.1,504.9"/>
+<path class="edge" d="M444.5,419.8 L702.8,148.1"/>
+<path class="edge" d="M446.7,422.3 L700.1,230.1"/>
+<path class="edge" d="M449.0,426.1 L697.3,310.6"/>
+<path class="edge" d="M451.0,435.0 L695.0,435.0"/>
+<path class="edge" d="M450.2,440.9 L696.0,513.0"/>
+<path class="edge" d="M442.5,503.1 L705.1,150.1"/>
+<path class="edge" d="M444.5,504.8 L702.8,233.1"/>
+<path class="edge" d="M446.7,507.3 L700.1,315.1"/>
+<path class="edge" d="M450.2,514.1 L696.0,442.0"/>
+<path class="edge" d="M451.0,520.0 L695.0,520.0"/>
+<path class="edge" d="M741.0,130.0 L985.0,130.0"/>
+<path class="edge" d="M740.2,135.9 L986.0,208.0"/>
+<path class="edge" d="M738.1,140.6 L988.4,287.4"/>
+<path class="edge" d="M734.5,145.2 L992.8,416.9"/>
+<path class="edge" d="M732.5,146.9 L995.1,499.9"/>
+<path class="edge" d="M740.2,209.1 L986.0,137.0"/>
+<path class="edge" d="M741.0,215.0 L985.0,215.0"/>
+<path class="edge" d="M740.2,220.9 L986.0,293.0"/>
+<path class="edge" d="M736.7,227.7 L990.1,419.9"/>
+<path class="edge" d="M734.5,230.2 L992.8,501.9"/>
+<path class="edge" d="M738.1,289.4 L988.4,142.6"/>
+<path class="edge" d="M740.2,294.1 L986.0,222.0"/>
+<path class="edge" d="M741.0,300.0 L985.0,300.0"/>
+<path class="edge" d="M739.0,308.9 L987.3,424.4"/>
+<path class="edge" d="M736.7,312.7 L990.1,504.9"/>
+<path class="edge" d="M734.5,419.8 L992.8,148.1"/>
+<path class="edge" d="M736.7,422.3 L990.1,230.1"/>
+<path class="edge" d="M739.0,426.1 L987.3,310.6"/>
+<path class="edge" d="M741.0,435.0 L985.0,435.0"/>
+<path class="edge" d="M740.2,440.9 L986.0,513.0"/>
+<path class="edge" d="M732.5,503.1 L995.1,150.1"/>
+<path class="edge" d="M734.5,504.8 L992.8,233.1"/>
+<path class="edge" d="M736.7,507.3 L990.1,315.1"/>
+<path class="edge" d="M740.2,514.1 L986.0,442.0"/>
+<path class="edge" d="M741.0,520.0 L985.0,520.0"/>
+<path class="edge" d="M1027.6,141.4 L1299.0,316.4"/>
+<path class="edge" d="M1029.7,222.3 L1296.6,321.3"/>
+<path class="edge" d="M1030.9,302.0 L1295.1,327.6"/>
+<path class="edge" d="M1029.9,428.3 L1296.3,338.0"/>
+<path class="edge" d="M1027.9,509.0 L1298.7,343.1"/>
+<circle class="node" cx="130" cy="150" r="21"/><text class="label" x="130" y="158" text-anchor="middle">x₁</text>
+<circle class="node" cx="130" cy="245" r="21"/><text class="label" x="130" y="253" text-anchor="middle">x₂</text>
+<circle class="node" cx="130" cy="455" r="21"/><text class="label" x="130" y="463" text-anchor="middle">x₂₇</text>
+<circle class="node" cx="130" cy="545" r="21"/><text class="label" x="130" y="553" text-anchor="middle">x₂₈</text>
+<circle class="node" cx="430" cy="130" r="21"/><text class="label" x="430" y="138" text-anchor="middle">h₁⁽¹⁾</text>
+<circle class="node" cx="430" cy="215" r="21"/><text class="label" x="430" y="223" text-anchor="middle">h₂⁽¹⁾</text>
+<circle class="node" cx="430" cy="300" r="21"/><text class="label" x="430" y="308" text-anchor="middle">h₃⁽¹⁾</text>
+<circle class="node" cx="430" cy="435" r="21"/><text class="label" x="430" y="443" text-anchor="middle">h₁₂₇⁽¹⁾</text>
+<circle class="node" cx="430" cy="520" r="21"/><text class="label" x="430" y="528" text-anchor="middle">h₁₂₈⁽¹⁾</text>
+<circle class="node" cx="720" cy="130" r="21"/><text class="label" x="720" y="138" text-anchor="middle">h₁⁽²⁾</text>
+<circle class="node" cx="720" cy="215" r="21"/><text class="label" x="720" y="223" text-anchor="middle">h₂⁽²⁾</text>
+<circle class="node" cx="720" cy="300" r="21"/><text class="label" x="720" y="308" text-anchor="middle">h₃⁽²⁾</text>
+<circle class="node" cx="720" cy="435" r="21"/><text class="label" x="720" y="443" text-anchor="middle">h₆₃⁽²⁾</text>
+<circle class="node" cx="720" cy="520" r="21"/><text class="label" x="720" y="528" text-anchor="middle">h₆₄⁽²⁾</text>
+<circle class="node" cx="1010" cy="130" r="21"/><text class="label" x="1010" y="138" text-anchor="middle">h₁⁽³⁾</text>
+<circle class="node" cx="1010" cy="215" r="21"/><text class="label" x="1010" y="223" text-anchor="middle">h₂⁽³⁾</text>
+<circle class="node" cx="1010" cy="300" r="21"/><text class="label" x="1010" y="308" text-anchor="middle">h₃⁽³⁾</text>
+<circle class="node" cx="1010" cy="435" r="21"/><text class="label" x="1010" y="443" text-anchor="middle">h₃₁⁽³⁾</text>
+<circle class="node" cx="1010" cy="520" r="21"/><text class="label" x="1010" y="528" text-anchor="middle">h₃₂⁽³⁾</text>
+<circle class="node" cx="1320" cy="330" r="21"/><text class="label" x="1320" y="338" text-anchor="middle">pᵢ</text>
+<text class="dots" x="130" y="380" text-anchor="middle">⋮</text>
+<text class="dots" x="430" y="380" text-anchor="middle">⋮</text>
+<text class="dots" x="720" y="380" text-anchor="middle">⋮</text>
+<text class="dots" x="1010" y="380" text-anchor="middle">⋮</text>
+<text class="head" x="130" y="55" text-anchor="middle">Вход</text><text class="count" x="130" y="595" text-anchor="middle">28 признаков</text><text class="act" x="130" y="625" text-anchor="middle">x′</text>
+<text class="head" x="430" y="55" text-anchor="middle">Скрытый слой 1</text><text class="count" x="430" y="595" text-anchor="middle">128 нейронов</text><text class="act" x="430" y="625" text-anchor="middle">Relu</text>
+<text class="head" x="720" y="55" text-anchor="middle">Скрытый слой 2</text><text class="count" x="720" y="595" text-anchor="middle">64 нейрона</text><text class="act" x="720" y="625" text-anchor="middle">Relu</text>
+<text class="head" x="1010" y="55" text-anchor="middle">Скрытый слой 3</text><text class="count" x="1010" y="595" text-anchor="middle">32 нейрона</text><text class="act" x="1010" y="625" text-anchor="middle">Relu</text>
+<text class="head" x="1320" y="55" text-anchor="middle">Выход</text><text class="count" x="1320" y="595" text-anchor="middle">1 нейрон</text><text class="act" x="1320" y="625" text-anchor="middle">сигмоида</text>
+</svg>

@@ -4,7 +4,7 @@ mpirun (Open MPI) 5.0.7
 Report bugs to https://www.open-mpi.org/community/help/
 d405d543cf92e65b69ef192dbb4f563dae0dd0e75574ee20e64a6b2a0f20d14d  mlp_bench
 7d9f03eaa47a4a6df4543af2ee2a564e04c474ace500998eb64dabe0a51cb8a0  ../data/higgs_1m.csv
-host=cn03 cpu=2
+host=cn02 cpu=2
 d405d543cf92e65b69ef192dbb4f563dae0dd0e75574ee20e64a6b2a0f20d14d  mlp_bench
 7d9f03eaa47a4a6df4543af2ee2a564e04c474ace500998eb64dabe0a51cb8a0  ../data/higgs_1m.csv
 config=seq nodes=1 ranks=1 threads=1
@@ -66,7 +66,7 @@ min_seconds=18.761700679
 max_seconds=20.192195802
 config=mpi nodes=2 ranks=2 threads=1
 [cn01:01257] Rank 0 bound to package[0][core:0]
-[cn03:01254] Rank 1 bound to package[0][core:0]
+[cn02:01254] Rank 1 bound to package[0][core:0]
 mode=mpi
 samples=1000000
 features=28
@@ -88,14 +88,14 @@ mpirun (Open MPI) 5.0.7
 Report bugs to https://www.open-mpi.org/community/help/
 d405d543cf92e65b69ef192dbb4f563dae0dd0e75574ee20e64a6b2a0f20d14d  mlp_bench
 7d9f03eaa47a4a6df4543af2ee2a564e04c474ace500998eb64dabe0a51cb8a0  ../data/higgs_1m.csv
-host=cn03 cpu=2
+host=cn02 cpu=2
 d405d543cf92e65b69ef192dbb4f563dae0dd0e75574ee20e64a6b2a0f20d14d  mlp_bench
 7d9f03eaa47a4a6df4543af2ee2a564e04c474ace500998eb64dabe0a51cb8a0  ../data/higgs_1m.csv
 config=mpi nodes=2 ranks=4 threads=1
 [cn01:01338] Rank 0 bound to package[0][core:0]
 [cn01:01338] Rank 1 bound to package[0][core:1]
-[cn03:01356] Rank 3 bound to package[0][core:1]
-[cn03:01356] Rank 2 bound to package[0][core:0]
+[cn02:01356] Rank 3 bound to package[0][core:1]
+[cn02:01356] Rank 2 bound to package[0][core:0]
 mode=mpi
 samples=1000000
 features=28
@@ -111,7 +111,7 @@ min_seconds=4.730989946
 max_seconds=4.97818645
 config=hybrid nodes=2 ranks=2 threads=1
 [cn01:01363] Rank 0 bound to package[0][core:0]
-[cn03:01407] Rank 1 bound to package[0][core:0]
+[cn02:01407] Rank 1 bound to package[0][core:0]
 mode=hybrid
 samples=1000000
 features=28
@@ -127,7 +127,7 @@ min_seconds=9.296252788
 max_seconds=9.823704584
 config=hybrid nodes=2 ranks=2 threads=2
 [cn01:01383] Rank 0 bound to package[0][core:0-1]
-[cn03:01450] Rank 1 bound to package[0][core:0-1]
+[cn02:01450] Rank 1 bound to package[0][core:0-1]
 mode=hybrid
 samples=1000000
 features=28

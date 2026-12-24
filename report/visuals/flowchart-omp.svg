@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="425" viewBox="0 0 330 425" role="img" aria-labelledby="title">
+  <title id="title">Один проход с OpenMP</title>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z"/>
+    </marker>
+  </defs>
+  <style>
+    rect, .line, .arrow { stroke:#111; stroke-width:1.5; }
+    rect { fill:white; }
+    .line, .arrow { fill:none; }
+    .arrow { marker-end:url(#arrow); }
+    text { font-family:Arial,Helvetica,sans-serif; font-size:18px; text-anchor:middle; fill:#111; }
+    .rank { font-weight:bold; }
+  </style>
+  <rect x="79" y="4" width="172" height="34" rx="17"/>
+  <text x="165" y="27">Начало прохода</text>
+  <path class="arrow" d="M165 38V55"/>
+  <rect x="37" y="55" width="256" height="38"/>
+  <text x="165" y="80">Запустить таймер</text>
+  <path class="arrow" d="M165 93V111"/>
+  <rect x="7" y="111" width="316" height="51"/>
+  <text x="165" y="133">OpenMP · один процесс</text>
+  <text x="165" y="153">Распределить все строки</text>
+  <path class="line" d="M165 162V173H84"/>
+  <path class="arrow" d="M165 173H246V189"/>
+  <path class="arrow" d="M84 173V189"/>
+  <rect x="7" y="189" width="154" height="66"/>
+  <text x="84" y="209">Поток 0</text>
+  <text x="84" y="229">Свои строки</text>
+  <text x="84" y="249">Свой Partial</text>
+  <rect x="169" y="189" width="154" height="66"/>
+  <text x="246" y="209">Поток 1</text>
+  <text x="246" y="229">Свои строки</text>
+  <text x="246" y="249">Свой Partial</text>
+  <path class="line" d="M84 255V266H246V255"/>
+  <path class="arrow" d="M165 266V282"/>
+  <rect x="19" y="282" width="292" height="37"/>
+  <text x="165" y="306">Сложить Partial потоков</text>
+  <path class="arrow" d="M165 319V334"/>
+  <rect x="7" y="334" width="316" height="39"/>
+  <text x="165" y="359">Упаковать Partial и завершить замер</text>
+  <path class="arrow" d="M165 373V387"/>
+  <rect x="79" y="387" width="172" height="34" rx="17"/>
+  <text x="165" y="410">Конец прохода</text>
+</svg>

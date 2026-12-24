@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="670" height="431" viewBox="0 0 670 431" role="img" aria-labelledby="title">
+  <title id="title">Один гибридный проход</title>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z"/>
+    </marker>
+  </defs>
+  <style>
+    rect, .line, .arrow { stroke:#111; stroke-width:1.5; }
+    rect { fill:white; }
+    .line, .arrow { fill:none; }
+    .arrow { marker-end:url(#arrow); }
+    text { font-family:Arial,Helvetica,sans-serif; font-size:18px; text-anchor:middle; fill:#111; }
+    .rank { font-weight:bold; }
+  </style>
+  <rect x="247" y="4" width="176" height="30" rx="15"/>
+  <text x="335" y="25.12">Начало прохода</text>
+  <path class="arrow" d="M335 34V49"/>
+  <rect x="35" y="49" width="600" height="36"/>
+  <text x="335" y="73.12">Все ранги выполняют MPI_Barrier и запускают таймер</text>
+  <path class="arrow" d="M335 85V94H172V109"/>
+  <path class="arrow" d="M335 94H498V109"/>
+  <rect x="22" y="109" width="300" height="52"/>
+  <text x="172" y="131.12">Ранг 0  ·  Строки 1–500 000</text>
+  <text x="172" y="151.12">OpenMP делит этот диапазон</text>
+  <path class="arrow" d="M172 161V169H98V181"/>
+  <path class="arrow" d="M172 169H246V181"/>
+  <rect x="28.5" y="181" width="139" height="43"/>
+  <text x="98" y="198.62">Поток 0</text>
+  <text x="98" y="218.62">Свой Partial</text>
+  <rect x="176.5" y="181" width="139" height="43"/>
+  <text x="246" y="198.62">Поток 1</text>
+  <text x="246" y="218.62">Свой Partial</text>
+  <path class="line" d="M98 224V233H246V224"/>
+  <path class="arrow" d="M172 233V246"/>
+  <rect x="22" y="246" width="300" height="46"/>
+  <text x="172" y="265">Сложить Partial потоков</text>
+  <text x="172" y="285">Упаковать итог ранга</text>
+  <rect x="348" y="109" width="300" height="52"/>
+  <text x="498" y="131.12">Ранг 1  ·  Строки 500 001–1 000 000</text>
+  <text x="498" y="151.12">OpenMP делит этот диапазон</text>
+  <path class="arrow" d="M498 161V169H424V181"/>
+  <path class="arrow" d="M498 169H572V181"/>
+  <rect x="354.5" y="181" width="139" height="43"/>
+  <text x="424" y="198.62">Поток 0</text>
+  <text x="424" y="218.62">Свой Partial</text>
+  <rect x="502.5" y="181" width="139" height="43"/>
+  <text x="572" y="198.62">Поток 1</text>
+  <text x="572" y="218.62">Свой Partial</text>
+  <path class="line" d="M424 224V233H572V224"/>
+  <path class="arrow" d="M498 233V246"/>
+  <rect x="348" y="246" width="300" height="46"/>
+  <text x="498" y="265">Сложить Partial потоков</text>
+  <text x="498" y="285">Упаковать итог ранга</text>
+  <path class="arrow" d="M172 292V299"/>
+  <path class="arrow" d="M498 292V299"/>
+  <rect x="35" y="299" width="600" height="44"/>
+  <text x="335" y="317.12">MPI_Reduce с MPI_SUM</text>
+  <text x="335" y="337.12">Сумму по всем строкам получает ранг 0</text>
+  <path class="arrow" d="M335 343V355"/>
+  <rect x="35" y="355" width="600" height="30"/>
+  <text x="335" y="376.12">Все ранги выполняют MPI_Barrier и завершают замер</text>
+  <path class="arrow" d="M335 385V397"/>
+  <rect x="247" y="397" width="176" height="30" rx="15"/>
+  <text x="335" y="418.12">Конец прохода</text>
+</svg>
