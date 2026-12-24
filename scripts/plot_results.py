@@ -144,6 +144,35 @@ mac_scaling_chart(efficiency=False)
 mac_scaling_chart(efficiency=True)
 
 virtual_runs = read_runs(ROOT / "results/two_vm_control_raw.txt")
+virtual_baseline = next(float(run["median_seconds"]) for run in virtual_runs
+                        if run["mode"] == "seq")
+summary_fields = [
+    "Режим", "Узлы", "Процессы", "Потоки на процесс", "Число замеров",
+    "Медиана, с", "Минимум, с", "Максимум, с", "Loss",
+    "Максимальная ошибка", "Ускорение", "Эффективность",
+]
+with (ROOT / "results/two_vm_summary.csv").open("w", newline="", encoding="utf-8") as output:
+    writer = csv.DictWriter(output, fieldnames=summary_fields, lineterminator="\n")
+    writer.writeheader()
+    for run in virtual_runs:
+        median = float(run["median_seconds"])
+        workers = int(run["processes"]) * int(run["threads_per_process"])
+        speedup = virtual_baseline / median
+        writer.writerow({
+            "Режим": labels[run["mode"]],
+            "Узлы": run["nodes"],
+            "Процессы": run["processes"],
+            "Потоки на процесс": run["threads_per_process"],
+            "Число замеров": run["trials"],
+            "Медиана, с": median,
+            "Минимум, с": run["min_seconds"],
+            "Максимум, с": run["max_seconds"],
+            "Loss": run["loss"],
+            "Максимальная ошибка": run["max_abs_error"],
+            "Ускорение": speedup,
+            "Эффективность": speedup / workers,
+        })
+
 time_chart(
     [f"{labels[run['mode']]} ({run['processes']} × {run['threads_per_process']}, "
      f"{run['nodes']} {'узел' if run['nodes'] == 1 else 'узла'})" for run in virtual_runs],
